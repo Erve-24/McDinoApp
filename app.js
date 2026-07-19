@@ -91,9 +91,9 @@ app.get('/',  (req, res) => {
 });
 
 app.get('/inventory', checkAuthenticated, checkAdmin, (req, res) => {
-    db.query('SELECT * FROM food', (error, results) => {
+    db.query('SELECT * FROM products', (error, results) => {
       if (error) throw error;
-      res.render('inventory', { food: results, user: req.session.user });
+      res.render('inventory', { products: results, user: req.session.user });
     });
 });
 
@@ -105,7 +105,7 @@ app.post('/register', validateRegistration, (req, res) => {
 
     const { username, email, password, address, contact, role } = req.body;
 
-    const sql = 'INSERT INTO users (username, email, password, address, contact, role) VALUES (?, ?, SHA1(?), ?, ?, ?)';
+    const sql = 'INSERT INTO users (username, email, password, address, contact, role) VALUES (?, ?, SHA2(?, 256), ?, ?, ?)';
     db.query(sql, [username, email, password, address, contact, role], (err, result) => {
         if (err) {
             throw err;
@@ -121,14 +121,14 @@ app.get('/login', (req, res) => {
 });
 
 app.post('/login', (req, res) => {
-    const { email, password } = req.body;
+    const { username, password } = req.body;
 
-    if (!email || !password) {
+    if (!username || !password) {
         req.flash('error', 'All fields are required.');
         return res.redirect('/login');
     }
-    const sql = 'SELECT * FROM users WHERE email = ? AND password = SHA2(?, 256)';
-    db.query(sql, [email, password], (err, results) => {
+    const sql = 'SELECT * FROM users WHERE username = ? AND password = SHA2(?, 256)';
+    db.query(sql, [username, password], (err, results) => {
         if (err) {
             throw err;
         }
@@ -141,7 +141,7 @@ app.post('/login', (req, res) => {
             else
                 res.redirect('/inventory');
         } else {
-            req.flash('error', 'Invalid email or password.');
+            req.flash('error', 'Invalid username or password.');
             res.redirect('/login');
         }
     });
@@ -168,12 +168,12 @@ app.post('/addFood', upload.single('image'),  (req, res) => {
         image = null;
     }
 
-    const sql = 'INSERT INTO food (productName, quantity, price, image) VALUES (?, ?, ?, ?)';
+    const sql = 'INSERT INTO products (productName, quantity, price, image) VALUES (?, ?, ?, ?)';
 
     db.query(sql , [name, quantity, price, image], (error, results) => {
         if (error) {
-            console.error("Error adding food:", error);
-            res.status(500).send('Error adding food');
+            console.error("Error adding product:", error);
+            res.status(500).send('Error adding product');
         } else {
             res.redirect('/inventory');
         }
@@ -185,7 +185,7 @@ app.post('/add-to-cart/:id', checkAuthenticated, (req, res) => {
     const productId = parseInt(req.params.id);
     const quantity = parseInt(req.body.quantity) || 1;
 
-    db.query('SELECT * FROM food WHERE productId = ?', [productId], (error, results) => {
+    db.query('SELECT * FROM products WHERE productId = ?', [productId], (error, results) => {
         if (error) throw error;
 
         if (results.length > 0) {
@@ -198,11 +198,11 @@ app.post('/add-to-cart/:id', checkAuthenticated, (req, res) => {
                 existingItem.quantity += quantity;
             } else {
                 req.session.cart.push({
-                    productId: food.productId,
-                    productName: food.productName,
-                    price: food.price,
+                    productId: product.productId,
+                    productName: product.productName,
+                    price: product.price,
                     quantity: quantity,
-                    image: food.image
+                    image: product.image
                 });
             }
 
@@ -215,7 +215,7 @@ app.post('/add-to-cart/:id', checkAuthenticated, (req, res) => {
 
 //Jok Thong Part C
 app.get('/menu', checkAuthenticated, (req, res) => {
-    db.query('SELECT * FROM food', (error, results) => {
+    db.query('SELECT * FROM products', (error, results) => {
         if (error) throw error;
         res.render('menu', { user: req.session.user, products: results });
       });
@@ -229,11 +229,11 @@ app.get('/cart', checkAuthenticated, (req, res) => {
 app.get('/food/:id', checkAuthenticated, (req, res) => {
   const productId = req.params.id;
 
-  db.query('SELECT * FROM food WHERE productId = ?', [productId], (error, results) => {
+  db.query('SELECT * FROM products WHERE productId = ?', [productId], (error, results) => {
       if (error) throw error;
 
       if (results.length > 0) {
-          res.render('food', { food: results[0], user: req.session.user  });
+          res.render('product', { product: results[0], user: req.session.user  });
       } else {
           res.status(404).send('Food not found');
       }
@@ -243,7 +243,7 @@ app.get('/food/:id', checkAuthenticated, (req, res) => {
 //Aiman Part D 
 app.get('/updateFood/:id',checkAuthenticated, checkAdmin, (req,res) => {
     const productId = req.params.id;
-    const sql = 'SELECT * FROM food WHERE productId = ?';
+    const sql = 'SELECT * FROM products WHERE productId = ?';
 
     db.query(sql , [productId], (error, results) => {
         if (error) throw error;
@@ -264,11 +264,11 @@ app.post('/updateFood/:id', upload.single('image'), (req, res) => {
         image = req.file.filename; 
     } 
 
-    const sql = 'UPDATE food SET productName = ? , quantity = ?, price = ?, image =? WHERE productId = ?';
+    const sql = 'UPDATE products SET productName = ? , quantity = ?, price = ?, image =? WHERE productId = ?';
     db.query(sql, [name, quantity, price, image, productId], (error, results) => {
         if (error) {
-            console.error("Error updating food:", error);
-            res.status(500).send('Error updating food');
+            console.error("Error updating product:", error);
+            res.status(500).send('Error updating product');
         } else {
 
             res.redirect('/inventory');
@@ -280,10 +280,10 @@ app.post('/updateFood/:id', upload.single('image'), (req, res) => {
 app.get('/deleteFood/:id', (req, res) => {
     const productId = req.params.id;
 
-    db.query('DELETE FROM food WHERE productId = ?', [productId], (error, results) => {
+    db.query('DELETE FROM products WHERE productId = ?', [productId], (error, results) => {
         if (error) {
-            console.error("Error deleting food:", error);
-            res.status(500).send('Error deleting food');
+            console.error("Error deleting product:", error);
+            res.status(500).send('Error deleting product');
         } else {
             res.redirect('/inventory');
         }
