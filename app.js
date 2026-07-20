@@ -17,10 +17,10 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 const db = mysql.createConnection({
-    host: 'localhost',
-    user: 'root',
-    password: 'San2004$',
-    database: 'C237_ca2',
+    host: 'c237-hannah-mysql.mysql.database.azure.com',
+    user: 'c237_027',
+    password: 'c237027@2026!',
+    database: 'c237_027_t3mcdino',
     ssl: { 
         rejectUnauthorized: false
     }
