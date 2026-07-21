@@ -1,0 +1,25 @@
+// GET Route: Render the 'Add Food' form page
+app.get('/addFood', (req, res) => {
+    res.render('addFood');
+});
+
+// POST Route: Handle submission of the new food item
+app.post('/addFood', (req, res) => {
+    // 1. Extract food details from the request body
+    const { foodName, foodPrice, foodPicture } = req.body;
+
+    // 2. SQL query targeting food-specific table columns
+    const sql = 'INSERT INTO foods (foodName, price, pictureUrl) VALUES (?, ?, ?)';
+
+    // 3. Insert the new food item into the database
+    connection.query(sql, [foodName, foodPrice, foodPicture], (error, results) => {
+        if (error) {
+            // Handle any error that occurs during the database operation
+            console.error("Error adding food item:", error);
+            res.send('Error adding food item');
+        } else {
+            // Redirect to the menu or home page upon success
+            res.redirect('/menu');
+        }
+    });
+});
