@@ -1,25 +1,29 @@
-// GET Route: Render the 'Add Food' form page
-app.get('/addFood', (req, res) => {
-    res.render('addFood');
-});
-
-// POST Route: Handle submission of the new food item
-app.post('/addFood', (req, res) => {
-    // 1. Extract food details from the request body
-    const { foodName, foodPrice, foodPicture } = req.body;
-
-    // 2. SQL query targeting food-specific table columns
-    const sql = 'INSERT INTO foods (foodName, price, pictureUrl) VALUES (?, ?, ?)';
-
-    // 3. Insert the new food item into the database
-    connection.query(sql, [foodName, foodPrice, foodPicture], (error, results) => {
-        if (error) {
-            // Handle any error that occurs during the database operation
-            console.error("Error adding food item:", error);
-            res.send('Error adding food item');
-        } else {
-            // Redirect to the menu or home page upon success
-            res.redirect('/menu');
-        }
-    });
-});
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Food Item</title>
+</head>
+<body>
+    <h1>Add New Food Item</h1>
+    
+    <form action="/addFood" method="POST">
+        <div>
+            <label for="foodName">Food Name:</label>
+            <input type="text" id="foodName" name="foodName" required>
+        </div>
+        
+        <div>
+            <label for="foodPrice">Price ($):</label>
+            <input type="number" step="0.01" id="foodPrice" name="foodPrice" required>
+        </div>
+        
+        <div>
+            <label for="foodPicture">Picture URL:</label>
+            <input type="text" id="foodPicture" name="foodPicture" placeholder="https://example.com" required>
+        </div>
+        
+        <button type="submit">Add to Menu</button>
+    </form>
+</body>
+</html>
