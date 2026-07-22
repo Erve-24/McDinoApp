@@ -233,7 +233,7 @@ app.get('/food/:id', checkAuthenticated, (req, res) => {
       if (error) throw error;
 
       if (results.length > 0) {
-          res.render('product', { product: results[0], user: req.session.user  });
+          res.render('food', { product: results[0], user: req.session.user  });
       } else {
           res.status(404).send('Food not found');
       }
