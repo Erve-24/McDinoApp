@@ -7,7 +7,7 @@
             class="form-control"
             name="keyword"
             placeholder="Search food..."
-            value="<%= keyword || '' %>">
+            value="<%= typeof keyword !== 'undefined' ? keyword : '' %>"
 
         <button class="btn btn-primary" type="submit">
             Search
