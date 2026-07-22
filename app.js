@@ -290,8 +290,33 @@ app.get('/deleteFood/:id', (req, res) => {
     });
 });
 
-//Sihan PART F
+// Sihan PART F - Search Food
+app.get('/search', checkAuthenticated, (req, res) => {
 
+    const keyword = req.query.keyword;
+
+    const sql = `
+        SELECT *
+        FROM products
+        WHERE productName LIKE ?
+    `;
+
+    db.query(sql, ['%' + keyword + '%'], (error, results) => {
+
+        if (error) {
+            console.error(error);
+            return res.status(500).send("Database Error");
+        }
+
+        res.render('menu', {
+            user: req.session.user,
+            products: results,
+            keyword: keyword
+        });
+
+    });
+
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

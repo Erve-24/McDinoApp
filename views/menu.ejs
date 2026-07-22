@@ -1,0 +1,20 @@
+// Sihan PART F - Search Food
+
+<form action="/search" method="GET" class="mb-3">
+    <div class="input-group">
+        <input
+            type="text"
+            class="form-control"
+            name="keyword"
+            placeholder="Search food..."
+            value="<%= keyword || '' %>">
+
+        <button class="btn btn-primary" type="submit">
+            Search
+        </button>
+
+        <a href="/menu" class="btn btn-secondary">
+            Reset
+        </a>
+    </div>
+</form>
