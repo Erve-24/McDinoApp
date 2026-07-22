@@ -69,7 +69,6 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Diego','diego@admin','f6a7651443d5867f394fe61ab082aac01c3c25fd','Winchester Drive Ave 2','90785634','admin'),(2,'Yuri','Yuri@user','7c4a8d09ca3762af61e59520943dc26494f8941b','Mico Ave 5','26984656','user');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
