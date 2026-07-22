@@ -66,8 +66,8 @@
                             <div class="card-body text-center">
                                 <h5 class="card-title"><%= product.productName %></h5>
                                 <p class="card-text">$<%= product.price.toFixed(2) %></p>
-                                <a href="/food/<%= product.productId %>" class="btn btn-primary btn-sm">View Details</a>
-                                <form action="/add-to-cart/<%= product.productId %>" method="POST" style="display:inline;">
+                                <a href="/food/<%= product.productid %>" class="btn btn-primary btn-sm">View Details</a>
+                                <form action="/add-to-cart/<%= product.productid %>" method="POST" style="display:inline;">
                                     <input type="hidden" name="quantity" value="1">
                                     <button type="submit" class="btn btn-success btn-sm">Add to Cart</button>
                                 </form>
