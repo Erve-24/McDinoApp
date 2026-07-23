@@ -9,80 +9,66 @@
 </head>
 <body class="bg-light">
   <nav class="navbar navbar-expand-sm bg-dark navbar-dark mb-4">
-    <div class="container-fluid">
-      <a class="navbar-brand" href="/">McDino</a>
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item"><a class="nav-link" href="/inventory">Back to Inventory</a></li>
-        <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
-      </ul>
-    </div>
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/">McDino</a>
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="/inventory">Back to Inventory</a></li>
+        <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+      </ul>
+    </div>
   </nav>
 
-
-
   <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-md-6">
-        <div class="card shadow-sm">
-          <div class="card-header bg-primary text-white">
-            <h4 class="mb-0 text-center">Update Food Item</h4>
-          </div>
-          <div class="card-body">
-            
-            <form action="/updateFood/<%= food.productId %>" method="POST" enctype="multipart/form-data">
-              
-              <div class="mb-3">
-                <label for="name" class="form-label fw-bold">Product Name</label>
-                <input type="text" id="name" name="name" class="form-control" value="<%= food.productName %>" required>
-              </div>
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card shadow-sm">
+          <div class="card-header bg-primary text-white">
+            <h4 class="mb-0 text-center">Update Food Item</h4>
+          </div>
+          <div class="card-body">
+            
+            <form action="/updateFood/<%= food.productid %>" method="POST" enctype="multipart/form-data">
+              
+              <div class="mb-3">
+                <label for="name" class="form-label fw-bold">Product Name</label>
+                <input type="text" id="name" name="name" class="form-control" value="<%= food.productName %>" required>
+              </div>
 
+              <div class="mb-3">
+                <label for="quantity" class="form-label fw-bold">Quantity</label>
+                <input type="number" id="quantity" name="quantity" class="form-control" value="<%= food.quantity %>" min="0" required>
+              </div>
 
+              <div class="mb-3">
+                <label for="price" class="form-label fw-bold">Price ($)</label>
+                <input type="number" step="0.01" id="price" name="price" class="form-control" value="<%= food.price %>" min="0" required>
+              </div>
 
-              <div class="mb-3">
-                <label for="quantity" class="form-label fw-bold">Quantity</label>
-                <input type="number" id="quantity" name="quantity" class="form-control" value="<%= food.quantity %>" min="0" required>
-              </div>
+              <div class="mb-3 p-3 bg-light border rounded">
+                <label class="form-label fw-bold">Current Image</label><br>
+                <% if(food.image) { %>
+                  <img src="/images/<%= food.image %>" class="img-thumbnail mb-2" style="max-height: 120px;" alt="Current food image">
+                <% } else { %>
+                  <p class="text-muted small">No image currently uploaded.</p>
+                <% } %>
+                <input type="hidden" name="currentImage" value="<%= food.image %>">
+              </div>
 
+              <div class="mb-4">
+                <label for="image" class="form-label fw-bold">Upload New Image (Optional)</label>
+                <input type="file" id="image" name="image" class="form-control" accept="image/*">
+              </div>
 
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a href="/inventory" class="btn btn-secondary">Cancel</a>
+              </div>
 
-              <div class="mb-3">
-                <label for="price" class="form-label fw-bold">Price ($)</label>
-                <input type="number" step="0.01" id="price" name="price" class="form-control" value="<%= food.price %>" min="0" required>
-              </div>
-
-
-
-              <div class="mb-3 p-3 bg-light border rounded">
-                <label class="form-label fw-bold">Current Image</label><br>
-                <% if(food.image) { %>
-                  <img src="/images/<%= food.image %>" class="img-thumbnail mb-2" style="max-height: 120px;" alt="Current food image">
-                <% } else { %>
-                  <p class="text-muted small">No image currently uploaded.</p>
-                <% } %>
-                <input type="hidden" name="currentImage" value="<%= food.image %>">
-              </div>
-
-
-
-              <div class="mb-4">
-                <label for="image" class="form-label fw-bold">Upload New Image (Optional)</label>
-                <input type="file" id="image" name="image" class="form-control" accept="image/*">
-              </div>
-
-
-
-              <div class="d-grid gap-2">
-                <button type="submit" class="btn btn-success">Save Changes</button>
-                <a href="/inventory" class="btn btn-outline-secondary">Cancel</a>
-              </div>
-
-
-
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </body>
 </html>
