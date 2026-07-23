@@ -5,79 +5,73 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <title>McDino - Inventory</title>
+  <title>McDino - Update Food</title>
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm bg-dark navbar-dark">
-      <div class="container-fluid">
-        <a class="navbar-brand" href="/">McDino App</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#collapsibleNavbar">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="collapsibleNavbar">
-          <ul class="navbar-nav">
-            <li class="nav-item">
-              <a class="nav-link active" href="/inventory">Inventory</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="/addFood">Add New Food</a>
-            </li> 
-            <li class="nav-item">
-              <a class="nav-link" href="/logout">Logout</a>
-            </li> 
-          </ul>
-        </div>
+  <nav class="navbar navbar-expand-sm bg-dark navbar-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/">McDino App</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#collapsibleNavbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="collapsibleNavbar">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link" href="/inventory">Inventory</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/addFood">Add New Food</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/logout">Logout</a>
+          </li>
+        </ul>
       </div>
-    </nav>
+    </div>
+  </nav>
 
   <div class="container mt-4">
-    <h2 class="text-center mb-4">Food from McDino Database</h2>
+    <h2 class="text-center mb-4">Update Food</h2>
     
-    <div class="table-responsive">
-        <table class="table table-hover table-bordered align-middle text-center">
-          <thead class="table-dark">
-              <tr>
-                <th>Product Name</th>
-                <th>Product Image</th>
-                <th>Quantity</th>
-                <th>Price</th>
-                <th>Actions</th>
-              </tr>
-          </thead>
-          <tbody>
-            <% if (products.length > 0) { %>
-                <% for(let i=0; i < products.length; i++) { %>
-                  <tr>
-                    <td>
-                        <a href="/food/<%= products[i].productId %>" class="text-decoration-none fw-bold">
-                            <%= products[i].productName %>
-                        </a>
-                    </td>
-                    <td>
-                      <% if(products[i].image) { %>
-                        <img src="/images/<%= products[i].image %>" class="img-thumbnail" style="max-width: 100px; height: auto;" alt="<%= products[i].productName %>">
-                      <% } else { %>
-                        <span class="text-muted fst-italic">No Image</span>
-                      <% } %>
-                    </td>
-                    <td><%= products[i].quantity %></td>
-                    <td>$<%= products[i].price.toFixed(2) %></td>
-                    <td>
-                        <div class="d-flex justify-content-center gap-2">
-                            <a href="/updateFood/<%= products[i].productId %>" class="btn btn-sm btn-primary">Edit</a>
-                            <a href="/deleteFood/<%= products[i].productId %>" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this product?')">Delete</a>
-                        </div>
-                    </td>
-                  </tr>
-                <% } %>
-            <% } else { %>
-                <tr>
-                    <td colspan="5" class="text-center py-4">No foods found in the inventory. Time to add some!</td>
-                </tr>
-            <% } %>
-          </tbody>
-        </table>
-    </div>
+    <% if (food) { %>
+      <form action="/updateFood/<%= food.productId %>" method="POST" enctype="multipart/form-data" class="mx-auto" style="max-width: 500px;">
+        
+        <div class="mb-3">
+          <label for="name" class="form-label">Food Name</label>
+          <input type="text" class="form-control" id="name" name="name" value="<%= food.productName %>" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="quantity" class="form-label">Quantity</label>
+          <input type="number" class="form-control" id="quantity" name="quantity" min="0" step="1" value="<%= food.quantity %>" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="price" class="form-label">Price</label>
+          <input type="number" class="form-control" id="price" name="price" min="0" step="0.01" value="<%= food.price %>" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Current Image</label>
+          <input type="text" class="form-control" name="currentImage" value="<%= food.image %>" readonly>
+          <% if(food.image) { %>
+            <img src="/images/<%= food.image %>" class="img-thumbnail mt-2" style="width: 150px;">
+          <% } %>
+        </div>
+
+        <div class="mb-4">
+          <label for="image" class="form-label">Upload New Image</label>
+          <input class="form-control" type="file" id="image" name="image" accept="image/*">
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary">Update Food</button>
+          <a href="/inventory" class="btn btn-secondary">Back to Inventory</a>
+        </div>
+      </form>
+    <% } else { %>
+      <p class="text-center">No food found.</p>
+    <% } %>
   </div>
 </body>
 </html>
