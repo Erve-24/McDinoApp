@@ -180,6 +180,52 @@ app.post('/addFood', upload.single('image'),  (req, res) => {
     });
 });
 
+app.get('/add-to-cart/:id', checkAuthenticated, (req, res) => {
+    const productId = parseInt(req.params.id);
+    
+    // Use req.query for GET requests instead of req.body
+    // If no quantity is provided in the URL, it defaults to 1
+    const quantity = parseInt(req.query.quantity) || 1;
+
+    db.query('SELECT * FROM products WHERE productId = ?', [productId], (error, results) => {
+        if (error) throw error;
+
+        if (results.length > 0) {
+            const product = results[0];
+            
+            // 1. Initialize the cart if it doesn't exist yet
+            if (!req.session.cart) {
+                req.session.cart = [];
+            }
+            
+            // 2. Check if the item is already in the cart
+            const existingItem = req.session.cart.find(item => item.productId === productId);
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                // 3. Add new item to the cart
+                req.session.cart.push({
+                    productId: product.productId,
+                    productName: product.productName,
+                    price: product.price,
+                    quantity: quantity,
+                    image: product.image
+                });
+            }
+
+            // 4. Safely save the session before redirecting
+            req.session.save((err) => {
+                if (err) {
+                    console.error("Session save error:", err);
+                }
+                res.redirect('/cart');
+            });
+            
+        } else {
+            res.status(404).send("Food not found");
+        }
+    });
+});
 
 app.post('/add-to-cart/:id', checkAuthenticated, (req, res) => {
     const productId = parseInt(req.params.id);
@@ -193,6 +239,7 @@ app.post('/add-to-cart/:id', checkAuthenticated, (req, res) => {
             if (!req.session.cart) {
                 req.session.cart = [];
             }
+            
             const existingItem = req.session.cart.find(item => item.productId === productId);
             if (existingItem) {
                 existingItem.quantity += quantity;
@@ -206,7 +253,14 @@ app.post('/add-to-cart/:id', checkAuthenticated, (req, res) => {
                 });
             }
 
-            res.redirect('/cart');
+            // FIX: Force the session to save before redirecting
+            req.session.save((err) => {
+                if (err) {
+                    console.error("Session save error:", err);
+                }
+                res.redirect('/cart');
+            });
+            
         } else {
             res.status(404).send("Food not found");
         }
