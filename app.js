@@ -290,32 +290,38 @@ app.get('/deleteFood/:id', (req, res) => {
     });
 });
 
-// Sihan PART F - Search Food
+// Sihan PART F - Search & Sort Food
 app.get('/search', checkAuthenticated, (req, res) => {
+    const keyword = req.query.keyword || '';
+    const sort = req.query.sort || '';
 
-    const keyword = req.query.keyword;
-
-    const sql = `
+    let sql = `
         SELECT *
         FROM products
         WHERE productName LIKE ?
     `;
 
-    db.query(sql, ['%' + keyword + '%'], (error, results) => {
+    if (sort === 'priceAsc') {
+        sql += " ORDER BY price ASC";
+    } else if (sort === 'priceDesc') {
+        sql += " ORDER BY price DESC";
+    } else if (sort === 'name') {
+        sql += " ORDER BY productName ASC";
+    }
 
-        if (error) {
-            console.error(error);
+    db.query(sql, ['%' + keyword + '%'], (err, results) => {
+        if (err) {
+            console.error(err);
             return res.status(500).send("Database Error");
         }
 
         res.render('menu', {
             user: req.session.user,
             products: results,
-            keyword: keyword
+            keyword,
+            sort
         });
-
     });
-
 });
 
 const PORT = process.env.PORT || 3000;

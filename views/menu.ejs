@@ -36,21 +36,27 @@
 <!-- Sihan PART F - Search Food      -->
 <!-- ========================================= -->
 <form action="/search" method="GET" class="mb-3">
-    <div class="input-group">
-        <input
-            type="text"
-            class="form-control"
-            name="keyword"
-            placeholder="Search food..."
-            value="<%= typeof keyword !== 'undefined' ? keyword : '' %>"
-
-        <button class="btn btn-primary" type="submit">
-            Search
-        </button>
-
-        <a href="/menu" class="btn btn-secondary">
-            Reset
-        </a>
+    <div class="row g-2">
+        <div class="col-md-6">
+            <input 
+                type="text" 
+                class="form-control" 
+                name="keyword" 
+                placeholder="Search food..." 
+                value="<%= typeof keyword !== 'undefined' ? keyword : '' %>">
+        </div>
+        <div class="col-md-4">
+            <select name="sort" class="form-select">
+                <option value="">Sort By...</option>
+                <option value="priceAsc" <%= typeof sort !== 'undefined' && sort === 'priceAsc' ? 'selected' : '' %>>Price: Low to High</option>
+                <option value="priceDesc" <%= typeof sort !== 'undefined' && sort === 'priceDesc' ? 'selected' : '' %>>Price: High to Low</option>
+                <option value="name" <%= typeof sort !== 'undefined' && sort === 'name' ? 'selected' : '' %>>Name (A-Z)</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button class="btn btn-primary w-100" type="submit">Filter</button>
+            <a href="/menu" class="btn btn-secondary">Reset</a>
+        </div>
     </div>
 </form>
 
